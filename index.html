@@ -59,7 +59,7 @@ const low=audio.createOscillator();low.type='triangle';low.frequency.value=48;co
 hornOsc1=audio.createOscillator();hornOsc2=audio.createOscillator();hornOsc1.type=hornOsc2.type='sawtooth';hornOsc1.frequency.value=392;hornOsc2.frequency.value=494;hornGain=audio.createGain();hornGain.gain.value=.0001;hornOsc1.connect(hornGain);hornOsc2.connect(hornGain);hornGain.connect(master);hornOsc1.start();hornOsc2.start();
 const length=audio.sampleRate*.5,buffer=audio.createBuffer(1,length,audio.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/length,1.4);brakeNoise=audio.createBufferSource();brakeNoise.buffer=buffer;brakeNoise.loop=true;const bp=audio.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1250;bp.Q.value=.7;brakeGain=audio.createGain();brakeGain.gain.value=.0001;brakeNoise.connect(bp);bp.connect(brakeGain);brakeGain.connect(master);brakeNoise.start();
 }
-function horn(on){if(!audio)return;hornGain.gain.setTargetAtTime(on?.2:.0001,audio.currentTime,.035)}
+function horn(on){if(!audio)return;if(audio.state!=='running')audio.resume().catch(()=>{});const t=audio.currentTime;hornGain.gain.cancelScheduledValues(t);hornGain.gain.setTargetAtTime(on?0.34:0.0001,t,0.018)}
 let lastBrake=false;
 function bind(id,set){const e=document.getElementById(id);e.addEventListener('pointerdown',v=>{v.preventDefault();set(true);e.classList.add('on');e.setPointerCapture(v.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(t=>e.addEventListener(t,()=>{set(false);e.classList.remove('on')}))}
 bind('gas',v=>gas=v);bind('brake',v=>brake=v);bind('left',v=>left=v);bind('right',v=>right=v);bind('horn',v=>horn(v));
